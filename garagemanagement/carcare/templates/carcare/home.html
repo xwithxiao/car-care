@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CarCare - Vehicle Service Made Easy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        header.navbar {
+            background: transparent;
+            padding: 1rem 2rem;
+            font-weight: 600;
+        }
+        .theme-toggle {
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-size: 1.7rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .theme-toggle:hover {
+            color: #0dcaf0;
+        }
+        /* Glass card style */
+        .glass-card {
+            background: rgba(255 255 255 / 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255 255 255 / 0.18);
+            box-shadow: 0 8px 32px rgba(0 0 0 / 0.37);
+            color: inherit;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            transition: background-color 0.5s, color 0.5s;
+        }
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255 255 255 / 0.7);
+            border: 1px solid rgba(0 0 0 / 0.1);
+            box-shadow: 0 8px 32px rgba(0 0 0 / 0.1);
+            color: #222;
+        }
+        .btn-glass {
+            background: linear-gradient(to right, #0dcaf0, #0a58ca);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 15px rgba(13, 202, 240, 0.3);
+
+        }
+        [data-bs-theme="light"] .btn-glass {
+            color: #222;
+            background: rgba(0 0 0 / 0.1);
+        }
+        .btn-glass:hover {
+            background: linear-gradient(to right, #0a58ca, #0dcaf0);
+            transform: scale(1.05);
+            color: #fff;
+        }
+        [data-bs-theme="light"] .btn-glass:hover {
+            background-color: rgba(0 0 0 / 0.15);
+            color: #000;
+        }
+        /* Partner Logos */
+        .partner-logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 2rem;
+        }
+        .partner-logo {
+            max-width: 110px;
+            max-height: 70px;
+            filter: grayscale(100%);
+            opacity: 0.7;
+            transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+            object-fit: contain;
+        }
+        .partner-logo:hover {
+            filter: grayscale(0);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .feature-item {
+            background: rgba(255 255 255 / 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0 0 0 / 0.15);
+            transition: background-color 0.4s;
+        }
+        [data-bs-theme="light"] .feature-item {
+            background: rgba(255 255 255 / 0.9);
+            box-shadow: 0 4px 12px rgba(0 0 0 / 0.1);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #0dcaf0;
+        }
+        /* Animated reviews */
+        .reviews-section {
+            max-width: 900px;
+            margin: 3rem auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .review-slide {
+            display: none;
+            background: rgba(255 255 255 / 0.15);
+            padding: 2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0 0 0 / 0.2);
+            color: inherit;
+            transition: background-color 0.5s;
+        }
+        [data-bs-theme="light"] .review-slide {
+            background: rgba(255 255 255 / 0.95);
+            color: #222;
+        }
+        .review-slide.active {
+            display: block;
+            animation: fadeIn 1s ease forwards;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(15px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        .review-text {
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .review-author {
+            font-weight: 600;
+            text-align: right;
+            color: #0dcaf0;
+        }
+        /* Call to action */
+        .call-to-action {
+            background-color: #0dcaf0;
+            color: #111;
+            border-radius: 20px;
+            padding: 2rem 2.5rem;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 3rem;
+            transition: background-color 0.3s ease;
+        }
+        .call-to-action:hover {
+            background-color: #0ab9d8;
+        }
+        /* Footer */
+        footer {
+            background: #111;
+            color: #ccc;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.9rem;
+            margin-top: 4rem;
+        }
+        [data-bs-theme="light"] footer {
+            background: #eee;
+            color: #444;
+        }
+        /* Vehicle count styling */
+        .vehicle-count {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0dcaf0;
+        }
+    </style>
+</head>
+<body>
+<header class="navbar container d-flex justify-content-between align-items-center">
+    <h3 class="m-0">CarCare</h3>
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle dark/light theme" title="Toggle dark/light theme">🌓</button>
+</header>
+
+<main class="container">
+    <!-- Welcome Card -->
+    <section class="glass-card text-center">
+  <h1>
+    {% if user.is_authenticated %}
+      Welcome, {{ user.get_full_name|default:user.username }}
+    {% else %}
+      Welcome to CarCare
+    {% endif %}
+  </h1>
+
+  <p class="mb-4 fs-5">
+    Your one-stop solution for managing vehicle service, tracking history, and assigning mechanics easily.
+  </p>
+
+  {% if user.is_authenticated %}
+    {% if user.role == 'customer' %}
+      <a href="{% url 'dashboard_customer' %}" class="btn-glass">📂 Go to Dashboard</a>
+    {% elif user.role == 'mechanic' %}
+      <a href="{% url 'dashboard_mechanic' %}" class="btn-glass">📂 Go to Dashboard</a>
+    {% elif user.is_superuser %}
+      <a href="{% url 'dashboard_admin' %}" class="btn-glass">📂 Go to Dashboard</a>
+    {% else %}
+      <a href="{% url 'dashboard' %}" class="btn-glass">📂 Go to Dashboard</a>
+    {% endif %}
+  {% else %}
+    <a href="{% url 'login' %}" class="btn-glass">🚀 Launch Now</a>
+  {% endif %}
+</section>
+
+    <!-- Vehicle Count -->
+    <section class="vehicle-count" aria-live="polite" aria-atomic="true">
+        <span id="vehicle-count">0</span>+ Vehicles Serviced
+    </section>
+
+    <!-- Features Grid -->
+    <section>
+        <h2 class="text-center mb-4 text-info">Our Features</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <i class="fa-solid fa-calendar-check feature-icon" aria-hidden="true"></i>
+                <h5>Online Vehicle Service Booking</h5>
+                <p>Book your vehicle service anytime with ease through our online platform.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-truck-moving feature-icon" aria-hidden="true"></i>
+                <h5>Service Request Tracking</h5>
+                <p>Track your vehicle's service progress in real-time.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-user-gear feature-icon" aria-hidden="true"></i>
+                <h5>Mechanic Assignment System</h5>
+                <p>Get assigned to professional mechanics quickly and efficiently.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-car-side feature-icon" aria-hidden="true"></i>
+                <h5>Vehicle History Records</h5>
+                <p>Maintain and access comprehensive history of your vehicle services.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-users-gear feature-icon" aria-hidden="true"></i>
+                <h5>Role-Based Dashboards</h5>
+                <p>Separate dashboards for Admin, Customer, and Mechanic roles.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partner Logos -->
+    <section>
+        <h2 class="text-center mb-4 text-info">Our Trusted Partners</h2>
+        <div class="partner-logos" role="list" aria-label="Partner car brand logos">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Toyota_logo.png" alt="Toyota" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Honda-logo.png" alt="Honda" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e8/Hyundai_Motor_Company_logo.svg" alt="Hyundai" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/BMW_logo_%28gray%29.svg" alt="BMW" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Mercedes-Benz_Logo_2010.svg" alt="Mercedes-Benz" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Audi_logo_2016.svg" alt="Audi" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/8a/Volkswagen_logo_2019.svg" alt="Volkswagen" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Nissan_logo.svg" alt="Nissan" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Mazda_logo.svg" alt="Mazda" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e9/Jeep_logo.svg" alt="Jeep" class="partner-logo" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/Subaru_logo.svg" alt="Subaru" class="partner-logo" />
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews-section" aria-label="Customer reviews">
+        <h2 class="text-center mb-4 text-info">What Our Customers Say</h2>
+        <div class="review-slide active" tabindex="0">
+            <p class="review-text">"CarCare made booking my vehicle service so easy and hassle-free. Highly recommended!"</p>
+            <p class="review-author">- Sarah J.</p>
+        </div>
+        <div class="review-slide" tabindex="0">
+            <p class="review-text">"Great service and timely updates. The mechanic assignment system works perfectly."</p>
+            <p class="review-author">- Rajib K.</p>
+        </div>
+        <div class="review-slide" tabindex="0">
+            <p class="review-text">"I love the vehicle history feature. It keeps all my records in one place."</p>
+            <p class="review-author">- Anika M.</p>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section>
+        <div class="call-to-action" role="button" tabindex="0" onclick="location.href='{% url 'login' %}'" onkeypress="if(event.key==='Enter'){location.href='{% url 'login' %}'}">
+            Ready to get started? Book your service now! 🚗
+        </div>
+    </section>
+</main>
+
+<footer>
+    &copy; 2025 CarCare. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Theme toggle logic
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const htmlElement = document.documentElement;
+
+    function setTheme(theme) {
+        if(theme === 'light'){
+            htmlElement.setAttribute('data-bs-theme', 'light');
+            localStorage.setItem('theme', 'light');
+        } else {
+            htmlElement.setAttribute('data-bs-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // On load, set saved or default theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        if(currentTheme === 'dark'){
+            setTheme('light');
+        } else {
+            setTheme('dark');
+        }
+    });
+
+    // Vehicle count animation
+    let count = 0;
+    const vehicleCountEl = document.getElementById('vehicle-count');
+    const targetCount = 7500;
+
+    function animateCount() {
+        if(count < targetCount){
+            count += Math.ceil(targetCount / 100);
+            if(count > targetCount) count = targetCount;
+            vehicleCountEl.textContent = count;
+            setTimeout(animateCount, 25);
+        } else {
+            vehicleCountEl.textContent = targetCount;
+        }
+    }
+    animateCount();
+
+    // Reviews animation - simple auto slider
+    const reviews = document.querySelectorAll('.review-slide');
+    let currentReview = 0;
+
+    function showReview(index) {
+        reviews.forEach((r,i) => {
+            r.classList.toggle('active', i === index);
+        });
+    }
+
+    function nextReview() {
+        currentReview = (currentReview + 1) % reviews.length;
+        showReview(currentReview);
+    }
+
+    setInterval(nextReview, 5000); // Change review every 5 seconds
+</script>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to CarCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .card {
+            border-radius: 16px;
+        }
+        .carousel-item {
+            min-height: 180px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5"> -->
+
+    <!-- Welcome Message Section -->
+    <!-- <div class="card p-5 shadow text-center">
+        {% if user.is_authenticated and user.role %}
+            <h2>Welcome back, {{ user.get_full_name|default:user.username }} 👋</h2>
+            <p>You are logged in as <strong>{{ user.role|capfirst }}</strong>.</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-success mt-3">Go to Dashboard</a>
+        {% else %}
+            <h2>Welcome to <strong>CarCare</strong> 🚗</h2>
+            <p>Track your vehicle service history, request mechanic help, and manage everything in one place.</p>
+            <div class="mt-4">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg">🚀 Launch Now</a>
+            </div>
+        {% endif %}
+    </div> -->
+
+    <!-- Animated Counter -->
+    <!-- <div class="mt-5 text-center">
+        <h4><span id="vehicle-count">0</span>+ Vehicles Serviced</h4>
+    </div> -->
+
+    <!-- Our Services -->
+    <!-- <div class="mt-5">
+        <h3>What We Offer</h3>
+        <ul class="list-group list-group-flush mt-3">
+            <li class="list-group-item">✅ Online Vehicle Service Booking</li>
+            <li class="list-group-item">✅ Service Request Tracking</li>
+            <li class="list-group-item">✅ Mechanic Assignment System</li>
+            <li class="list-group-item">✅ Vehicle History Records</li>
+            <li class="list-group-item">✅ Role-Based Dashboard (Admin, Customer, Mechanic)</li>
+        </ul>
+    </div> -->
+
+    <!-- Testimonial / Review Slider -->
+    <!-- <div class="mt-5">
+        <h3 class="text-center">What Our Users Say</h3>
+        <div id="testimonialCarousel" class="carousel slide mt-4" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active text-center">
+                    <blockquote class="blockquote">
+                        <p>"CarCare made vehicle servicing so easy and transparent. Highly recommended!"</p>
+                        <footer class="blockquote-footer">Ratul Ahmed, <cite title="Source Title">Customer</cite></footer>
+                    </blockquote>
+                </div>
+                <div class="carousel-item text-center">
+                    <blockquote class="blockquote">
+                        <p>"As a mechanic, I love how I can manage service requests on the go."</p>
+                        <footer class="blockquote-footer">Selim Hossain, <cite title="Source Title">Mechanic</cite></footer>
+                    </blockquote>
+                </div>
+                <div class="carousel-item text-center">
+                    <blockquote class="blockquote">
+                        <p>"Best garage management app in town. Tracks everything!"</p>
+                        <footer class="blockquote-footer">Nusrat Jahan, <cite title="Source Title">Customer</cite></footer>
+                    </blockquote>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+
+</div> -->
+
+<!-- JS: Bootstrap + Counter Script -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let counter = document.getElementById("vehicle-count");
+    let count = 0;
+    let target = 500;
+
+    let interval = setInterval(() => {
+        if (count < target) {
+            count += 10;
+            counter.textContent = count;
+        } else {
+            clearInterval(interval);
+        }
+    }, 30);
+</script>
+</body>
+</html> -->

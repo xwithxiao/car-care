@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap CSS (you can use your own or CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #343a40;
+      color: white;
+      padding-top: 60px;
+      z-index: 1000;
+    }
+
+    .sidebar a {
+      display: block;
+      color: white;
+      padding: 10px 20px;
+      text-decoration: none;
+    }
+
+    .sidebar a:hover {
+      background-color: #495057;
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 250px;
+      padding: 30px;
+    }
+
+    /* Profile Button */
+    .fixed-profile-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1300;
+    }
+
+    /* Profile Sidebar */
+    .profile-sidebar {
+      position: fixed;
+      top: 0;
+      right: -350px;
+      width: 300px;
+      height: 100%;
+      background-color: #fff;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      z-index: 1250;
+      transition: right 0.3s ease-in-out;
+      overflow-y: auto;
+    }
+
+    .profile-sidebar.open {
+      right: 0;
+    }
+
+    /* Backdrop */
+    .sidebar-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 1240;
+      display: none;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Profile Picture */
+    .profile-pic {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+    }
+
+    .no-pic {
+      width: 100px;
+      height: 100px;
+      background-color: #dee2e6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #6c757d;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .profile-sidebar {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+  <h5 class="text-center">Customer Panel</h5>
+  <a href="{% url 'my_vehicles'%}">🚗 my vehicles</a>
+  <a href="{% url 'view_garages' %}">🛠 Nearby Garages</a>
+  <a href="{% url 'create_service_request' %}">📝 New Request</a>
+</div>
+
+  <!-- 🧾 Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <h2>Welcome, {{ request.user.first_name }}!</h2>
+      <p>This is your customer dashboard.</p>
+
+      <h4 class="mt-4 mb-3">My Service Requests</h4>
+      {% if requests %}
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Vehicle</th>
+                <th>Garage</th>
+                <th>Problem</th>
+                <th>Status</th>
+                <th>Mechanic</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests %}
+                <tr>
+                  <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+                  <td>{{ req.vehicle }}</td>
+                  <td>{{ req.garage.name }}</td>
+                  <td>{{ req.description }}</td>
+                  <td>
+                    <span class="badge 
+                      {% if req.status == 'pending' %}bg-warning
+                      {% elif req.status == 'in_progress' %}bg-primary
+                      {% elif req.status == 'completed' %}bg-success
+                      {% endif %}">
+                      {{ req.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if req.mechanic %}
+                      {{ req.mechanic.get_full_name|default:req.mechanic.username }}
+                    {% else %}
+                      <span class="text-muted">Not assigned</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info">No service requests yet.</div>
+      {% endif %}
+
+      <h4 class="mt-5 mb-3">Service History</h4>
+      {% if service_history %}
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered align-middle">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Vehicle</th>
+                <th>Garage</th>
+                <th>Problem</th>
+                <th>Status</th>
+                <th>Mechanic</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in service_history %}
+                <tr>
+                  <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+                  <td>{{ req.vehicle }}</td>
+                  <td>{{ req.garage.name }}</td>
+                  <td>{{ req.description }}</td>
+                  <td>
+                    <span class="badge 
+                      {% if req.status == 'pending' %}bg-warning
+                      {% elif req.status == 'in_progress' %}bg-primary
+                      {% elif req.status == 'completed' %}bg-success
+                      {% endif %}">
+                      {{ req.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if req.mechanic %}
+                      {{ req.mechanic.get_full_name|default:req.mechanic.username }}
+                    {% else %}
+                      <span class="text-muted">Not assigned</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-secondary">No service history found.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 👤 Fixed Profile Button -->
+  <div class="fixed-profile-btn">
+    <button class="btn btn-outline-dark rounded-circle" onclick="toggleSidebar()">👤</button>
+  </div>
+
+  <!-- 🔘 Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- 📋 Profile Sidebar -->
+  <div class="profile-sidebar" id="profileSidebar">
+    <h5 class="mb-3">Your Profile</h5>
+    {% if request.user.profile_picture %}
+      <img src="{{ request.user.profile_picture.url }}" alt="Profile Picture" class="profile-pic mb-2">
+    {% else %}
+      <div class="no-pic mb-2">👤</div>
+    {% endif %}
+    <p><strong>Username:</strong> {{ request.user.username }}</p>
+    <p><strong>Email:</strong> {{ request.user.email }}</p>
+    <p><strong>Full Name:</strong> {{ request.user.get_full_name }}</p>
+    <a href="{% url 'profile_update' %}" class="btn btn-sm btn-outline-primary mt-2">Update Profile</a>
+  </div>
+
+  <!-- JS Logic -->
+  <script>
+    const sidebar = document.getElementById("profileSidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      backdrop.classList.add("active");
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("active");
+    }
+
+    function toggleSidebar() {
+      const isOpen = sidebar.classList.contains("open");
+      isOpen ? closeSidebar() : openSidebar();
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth < 768) {
+        closeSidebar();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeSidebar();
+      }
+    });
+
+    backdrop.addEventListener("click", closeSidebar);
+  </script>
+
+  <!-- Bootstrap JS (optional if already loaded) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

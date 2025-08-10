@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Service Requests</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+    <h2>My Service Requests</h2>
+    <ul class="list-group mt-3">
+        {% for req in requests %}
+        <li class="list-group-item">
+            <strong>{{ req.vehicle }}</strong><br>
+            {{ req.description }}<br>
+            Status: <span class="badge badge-info">{{ req.get_status_display }}</span>
+            {% if req.mechanic %}
+                <br>Assigned Mechanic: {{ req.mechanic.get_full_name }}
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No service requests yet.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

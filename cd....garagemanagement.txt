@@ -1,0 +1,10 @@
+cd../../garagemanagement
+
+
+normal run korar age 
+
+pip install django-crispy-forms
+
+pip install crispy-bootstrap4
+
+pip install crispy-bootstrap5

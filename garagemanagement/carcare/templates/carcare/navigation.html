@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Navigation — CarCare{% endblock %}
+
+{% block content %}
+<div class="mt-5">
+  <h4>Project Navigation</h4>
+  <div class="list-group mt-3">
+    {% for item in nav_items %}
+      <a href="{% url item.url %}" class="list-group-item list-group-item-action">{{ item.label }}</a>
+    {% endfor %}
+    <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">Logout</a>
+  </div>
+</div>
+{% endblock %}
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Navigation - CarCare</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">🚘 CarCare Project Navigation</h2>
+
+    <div class="list-group">
+        <a href="{% url 'register' %}" class="list-group-item list-group-item-action">🔐 Register</a>
+        <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action">🏠 Dashboard</a>
+        <a href="{% url 'add_vehicle' %}" class="list-group-item list-group-item-action">➕ Add Vehicle</a>
+        <a href="{% url 'my_vehicles' %}" class="list-group-item list-group-item-action">🚗 My Vehicles</a>
+        <a href="{% url 'create_service_request' %}" class="list-group-item list-group-item-action">🧰 Create Service Request</a>
+        <a href="{% url 'my_service_requests' %}" class="list-group-item list-group-item-action">📋 My Service Requests</a>
+        <a href="{% url 'mechanic_requests' %}" class="list-group-item list-group-item-action">🛠 Mechanic Assigned Requests</a>
+        <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">🚪 Logout</a>
+    </div>
+</div>
+
+</body>
+</html> -->

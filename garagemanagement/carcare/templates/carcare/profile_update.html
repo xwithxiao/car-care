@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap & Leaflet CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        #map {
+            height: 300px;
+            border-radius: 0.5rem;
+            border: 1px solid #dee2e6;
+        }
+        .img-thumbnail {
+            max-height: 150px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10 col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="mb-0">Update Your Profile</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Profile Picture -->
+                        <div class="mb-3">
+                            <label for="id_profile_picture" class="form-label">Profile Picture</label><br>
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" alt="Current Profile Picture" class="img-thumbnail mb-2">
+                            {% endif %}
+                            <input type="file" class="form-control" name="profile_picture" id="id_profile_picture" accept="image/*" onchange="previewImage(event)">
+                            <div id="preview-container" class="mt-2 d-none">
+                                <label class="form-label">Preview:</label><br>
+                                <img id="image-preview" class="img-thumbnail">
+                            </div>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Username</label>
+                            {{ form.username }}
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+
+                        <!-- Mechanic Only: Garage Selection -->
+                        {% if user.role == "mechanic" %}
+                        <div class="mb-3">
+                            <label for="garageSelect" class="form-label">Select Garage</label>
+                            <select id="garageSelect" name="garage" class="form-select" required {% if garage_fixed %}disabled{% endif %}>
+                                <option value="">-- Select Garage --</option>
+                                {% for garage in garages %}
+                                    <option value="{{ garage.id }}"
+                                        {% if user.garage and user.garage.id == garage.id %}selected{% endif %}
+                                    >{{ garage.name }}{% if garage.location %} ({{ garage.location }}){% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            {% if garage_fixed %}
+                                <div class="form-text text-success">Garage selection is fixed. Contact admin to change.</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">💾 Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map, marker;
+
+// Only init map if mechanic
+window.onload = function () {
+    {% if user.role == "mechanic" %}
+        initMap({{ latitude|default:23.8103|floatformat:"6" }}, {{ longitude|default:90.4125|floatformat:"6" }});
+    {% endif %}
+};
+
+function initMap(lat, lng) {
+    map = L.map('map').setView([lat, lng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+
+    marker.on('dragend', function () {
+        var pos = marker.getLatLng();
+        updateLocation(pos.lat, pos.lng);
+    });
+
+    map.on('click', function(e) {
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+        marker.setLatLng([lat, lng]);
+        updateLocation(lat, lng);
+    });
+
+    updateLocation(lat, lng);
+}
+
+function updateLocation(lat, lng) {
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value = lng;
+
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng;
+    fetch(url)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            document.getElementById('location_name').value = (data && data.display_name) ? data.display_name : (lat + ', ' + lng);
+        })
+        .catch(function() {
+            document.getElementById('location_name').value = lat + ', ' + lng;
+        });
+}
+
+function detectLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported!");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function (position) {
+        var lat = position.coords.latitude;
+        var lng = position.coords.longitude;
+        map.setView([lat, lng], 13);
+        marker.setLatLng([lat, lng]);
+        updateLocation(lat, lng);
+    }, function () {
+        alert("Permission denied or location unavailable.");
+    });
+}
+
+function previewImage(event) {
+    var input = event.target;
+    var previewContainer = document.getElementById('preview-container');
+    var previewImage = document.getElementById('image-preview');
+
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            previewImage.src = e.target.result;
+            previewContainer.classList.remove('d-none');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+</body>
+</html>
+            previewImage.src = e.target.result;
+            previewContainer.classList.remove('d-none');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+</body>
+</html>

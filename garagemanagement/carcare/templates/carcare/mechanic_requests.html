@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mechanic Work — CarCare{% endblock %}
+
+{% block content %}
+<h4 class="mt-4">Assigned Service Requests</h4>
+{% if requests %}
+  <ul class="list-group mt-3">
+    {% for req in requests %}
+      <li class="list-group-item">Vehicle: <strong>{{ req.vehicle }}</strong>, Description: {{ req.description }}, Status: <span class="badge badge-warning">{{ req.get_status_display }}</span></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="alert alert-info mt-3">No tasks assigned yet.</div>
+{% endif %}
+{% endblock %}
+
+
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>My Assigned Services</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+    <h2>Assigned Service Requests</h2>
+    <ul class="list-group mt-3">
+        {% for req in requests %}
+        <li class="list-group-item">
+            Vehicle: {{ req.vehicle }}<br>
+            Description: {{ req.description }}<br>
+            Status: <span class="badge badge-warning">{{ req.get_status_display }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No services assigned.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html> -->

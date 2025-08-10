@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}CarCare{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+      margin: 0;
+      padding-top: 70px;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #343a40;
+      color: #fff;
+      padding: 15px 20px;
+      z-index: 1200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer {
+      background: #343a40;
+      color: #fff;
+      text-align: center;
+      padding: 15px 0;
+      margin-top: 40px;
+    }
+
+    .fixed-profile-btn {
+      position: fixed;
+      top: 10px;
+      right: 20px;
+      z-index: 1300;
+    }
+
+    .fixed-profile-btn img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      object-fit: cover;
+    }
+
+    .profile-sidebar {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      height: 100%;
+      background-color: #fff;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      z-index: 1250;
+      transition: right 0.3s ease-in-out;
+      overflow-y: auto;
+    }
+
+    .profile-sidebar.open {
+      right: 0;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 1240;
+      display: none;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    .profile-pic {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+    }
+
+    .no-pic {
+      width: 100px;
+      height: 100px;
+      background-color: #dee2e6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #6c757d;
+    }
+
+    @media (max-width: 768px) {
+      .profile-sidebar {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h5>CarCare Dashboard</h5>
+</header>
+
+<!-- ☰ Floating Profile Circle Button -->
+{% if request.user.is_authenticated %}
+  <div class="fixed-profile-btn">
+    <button class="btn p-0 border-0 bg-transparent" onclick="toggleSidebar()">
+      {% if request.user.profile_picture %}
+        <img src="{{ request.user.profile_picture.url }}" alt="Profile">
+      {% else %}
+        <div class="no-pic" style="width: 44px; height: 44px;">👤</div>
+      {% endif %}
+    </button>
+  </div>
+{% endif %}
+
+<!-- 🔘 Sidebar Backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- 📋 Profile Sidebar -->
+<div class="profile-sidebar" id="profileSidebar">
+  <h5>Your Profile</h5>
+  {% if request.user.profile_picture %}
+    <img src="{{ request.user.profile_picture.url }}" class="profile-pic mb-3" alt="Profile">
+  {% else %}
+    <div class="no-pic mb-3">👤</div>
+  {% endif %}
+  <p><strong>Username:</strong> {{ request.user.username }}</p>
+  <p><strong>Email:</strong> {{ request.user.email }}</p>
+  {% if request.user.location_name %}
+    <p><strong>Location:</strong> {{ request.user.location_name }}</p>
+  {% endif %}
+  <a href="{% url 'profile_update' %}" class="btn btn-sm btn-outline-primary mt-2">Update Profile</a>
+</div>
+
+<!-- Main Page Content -->
+<main class="container mt-4">
+  {% block content %}
+  {% endblock %}
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>&copy; {{ now|date:"Y" }} CarCare. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Sidebar Toggle Script -->
+<script>
+  const sidebar = document.getElementById("profileSidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    backdrop.classList.add("active");
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("active");
+  }
+
+  function toggleSidebar() {
+    sidebar.classList.contains("open") ? closeSidebar() : openSidebar();
+  }
+
+  backdrop.addEventListener("click", closeSidebar);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeSidebar();
+  });
+</script>
+
+</body>
+</html>

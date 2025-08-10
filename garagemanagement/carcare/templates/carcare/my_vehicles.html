@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+<h3 class="mb-4">My Vehicles</h3>
+
+<form id="vehicleForm">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label for="id_brand" class="form-label">Brand:</label>
+    {{ form.brand|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label for="id_model" class="form-label">Model:</label>
+    {{ form.model|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label for="id_license_plate" class="form-label">License Plate:</label>
+    {{ form.license_plate|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label for="id_year" class="form-label">Year:</label>
+    {{ form.year|add_class:"form-control" }}
+  </div>
+
+  <button type="submit" class="btn btn-primary">Add Vehicle</button>
+</form>
+
+<hr>
+
+<ul id="vehicleList" class="list-group mt-3">
+  {% for vehicle in vehicles %}
+    <li class="list-group-item d-flex justify-content-between align-items-center" id="vehicle-{{ vehicle.id }}">
+      {{ vehicle.brand }} - {{ vehicle.model }} ({{ vehicle.year }}) - {{ vehicle.license_plate }}
+      <button class="btn btn-danger btn-sm" onclick="deleteVehicle('{{vehicle.id}}')">Delete</button>
+    </li>
+  {% endfor %}
+</ul>
+
+<script>
+  const form = document.getElementById('vehicleForm');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const response = await fetch("{% url 'add_vehicle_ajax' %}", {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrfToken
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      const vehicle = data.vehicle;
+      const li = document.createElement('li');
+      li.id = `vehicle-${vehicle.id}`;
+      li.className = "list-group-item d-flex justify-content-between align-items-center";
+      li.innerHTML = `
+        ${vehicle.brand} - ${vehicle.model} (${vehicle.year}) - ${vehicle.license_plate}
+        <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${vehicle.id})">Delete</button>
+      `;
+      document.getElementById('vehicleList').appendChild(li);
+      form.reset();
+    } else {
+      alert("Error: " + JSON.stringify(data.errors || data.error));
+    }
+  });
+
+  async function deleteVehicle(id) {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const response = await fetch(`/delete-vehicle/${id}/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrfToken
+      }
+    });
+
+    const data = await response.json();
+    if (data.success) {
+      const li = document.getElementById(`vehicle-${id}`);
+      if (li) li.remove();
+    } else {
+      alert(data.error || 'Delete failed');
+    }
+  }
+</script>
+
+{% endblock %}

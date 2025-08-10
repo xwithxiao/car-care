@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <h3 class="mb-4">🔧 Nearby Garages</h3>
+  {% if garages %}
+    <div class="row">
+      {% for garage in garages %}
+        <div class="col-md-4 mb-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ garage.name }}</h5>
+              {% if garage.location %}
+                <p class="card-text">📍 {{ garage.location }}</p>
+              {% endif %}
+              {% if garage.owner and garage.owner.phone %}
+                <p class="card-text">📞 {{ garage.owner.phone }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted text-center mt-5">No registered garages found.</p>
+  {% endif %}
+</div>
+{% endblock %}
